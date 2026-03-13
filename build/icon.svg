@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Ducktivity icon">
+  <rect width="1024" height="1024" rx="240" fill="#f6f5f2"/>
+  <rect x="120" y="120" width="784" height="784" rx="212" fill="#e8ddd0"/>
+  <circle cx="704" cy="320" r="96" fill="#a8c49d"/>
+  <path d="M366 284h166c138 0 234 90 234 228 0 138-96 228-234 228H366V284Zm150 102h-46v252h46c79 0 144-54 144-126 0-74-65-126-144-126Z" fill="#1f1f1c"/>
+</svg>

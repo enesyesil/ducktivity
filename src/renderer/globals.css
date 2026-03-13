@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "./styles.css";
+
+@theme inline {
+  --font-sans: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+}
+
+:root {
+  --background: #f8f5ef;
+  --foreground: #1e1d1a;
+  --card: #fffdfa;
+  --card-foreground: #1e1d1a;
+  --muted: #f3efe7;
+  --muted-foreground: #67635b;
+  --border: #e7dfd3;
+  --ring: rgba(167, 112, 67, 0.28);
+  --primary: #a77043;
+  --primary-foreground: #fffdfa;
+  --secondary: #efe6da;
+  --secondary-foreground: #2d2a25;
+  --accent: #ecdfcf;
+  --accent-foreground: #4a3a2a;
+  --positive: #e7efe4;
+  --positive-foreground: #36523a;
+  --warning: #f4e6da;
+  --warning-foreground: #7a4527;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .surface-card {
+    @apply rounded-[26px] border border-border bg-white/80 shadow-[0_18px_40px_rgba(48,41,32,0.05)] backdrop-blur-xl;
+  }
+
+  .surface-panel {
+    @apply rounded-[22px] border border-border bg-card/90;
+  }
+
+  .quiet-copy {
+    @apply text-sm leading-6 text-muted-foreground;
+  }
+
+  .section-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9b958a];
+  }
+}

@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ducktivity
+
+Ducktivity is a local-first desktop planner built with Electron, React, TypeScript, and SQLite. It keeps planning calm and proposal-based, with deterministic local logic and an in-process MyDuck assistant runtime.
+
+## Current Stack
+
+- Electron + `electron-vite`
+- React + TypeScript renderer
+- Typed preload bridge with `contextIsolation` and `sandbox`
+- SQLite via `better-sqlite3`
+- Zod contracts for IPC payloads
+- Vitest for unit and integration tests
+- Playwright for Electron end-to-end and visual regression coverage
+
+## Product Surface
+
+- `Home`: analytics snapshot, next-up tasks, focus-area previews, local signals, and provider-aware recommendation upgrades
+- `Tasks`: temporal day/week/month planning, inline quick capture, full editor, completion flow, focus linking, and recommendation routing
+- `Focus Areas`: ranked planning surface with role/status editing, priority shifts, linked-task summaries, and local recommendations
+- `Pomodoro`: persisted timer sessions with a main-process runtime, recovery, history, and task/focus linking
+- `Journal`: manual notes, deterministic daily and weekly reflections, relation links, and grouped browsing
+- `Docs`: manual docs, deterministic generated summaries and plans, filters, and relation links
+- `MyDuck`: provider management, Keychain-backed secrets, local transcript persistence, deterministic proposal drafting, apply/dismiss flows, and provider-aware recommendation text upgrades
+
+## Local-First Rules
+
+- Core planning features work with no provider configured.
+- Provider secrets are stored in Keychain, not SQLite.
+- MyDuck runs in-process and never writes planner data directly from chat output.
+- Proposed changes only land after explicit `Apply`.
+
+## Requirements
+
+- Node.js `20+`
+- `pnpm` `9+`
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Start the desktop app in development:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Build the Electron app:
 
-## Learn More
+```bash
+pnpm build
+```
 
-To learn more about Next.js, take a look at the following resources:
+Create an unsigned local app bundle:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dist --dir
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The packaged output is written to [`release/`](./release).
 
-## Deploy on Vercel
+## Testing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Static and unit coverage:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+```
+
+Electron end-to-end coverage:
+
+```bash
+pnpm test:e2e
+```
+
+Visual baselines:
+
+```bash
+pnpm test:visual
+pnpm test:visual:update
+```
+
+`better-sqlite3` is rebuilt for both Node and Electron through the existing `rebuild:node-native`, `rebuild:native`, and `postinstall` scripts.
+
+## Security CI
+
+GitHub Actions security checks live in [`.github/workflows/security.yml`](./.github/workflows/security.yml). The workflow runs on pull requests, pushes to `main` or `master`, manual dispatch, and a weekly schedule, and it currently includes:
+
+- `pnpm typecheck`
+- `pnpm audit --audit-level high`
+- `gitleaks` secret scanning
+- CodeQL for JavaScript/TypeScript on public repositories by default
+
+If this repository is private and has GitHub Advanced Security available, set the repository variable `ENABLE_CODEQL=true` to enable the CodeQL job.
+
+## Project Structure
+
+- [`src/main/`](./src/main)
+  - Electron entrypoint, typed IPC handlers, persistence bootstrap, MyDuck runtime/service logic, and packaging-adjacent services
+- [`src/preload/`](./src/preload)
+  - secure `window.ducktivity` bridge
+- [`src/renderer/`](./src/renderer)
+  - app shell, section screens, dialogs, and shared recommendation UI
+- [`src/shared/`](./src/shared)
+  - domain models, feature logic, deterministic generators, fixtures, and Zod-backed contracts
+- [`tests/unit/`](./tests/unit)
+  - shared logic, repository, runtime, and contract tests
+- [`tests/e2e/`](./tests/e2e)
+  - Electron smoke, feature, and visual-regression tests
+- [`build/`](./build)
+  - packaging resources, including the app icon
+- [`docs/`](./docs)
+  - product planning, manual QA notes, and release documentation for the Electron app
+
+## Packaging And Release
+
+- Auto-updates are explicitly disabled in the current desktop app. Releases are distributed manually until a signed update channel exists.
+- Packaging uses the metadata in [`package.json`](./package.json), resources from [`build/`](./build), and the notarization hook in [`scripts/after-sign.mjs`](./scripts/after-sign.mjs).
+- When the following environment variables are set, the `afterSign` hook notarizes and staples the macOS `.app` bundle:
+  - `APPLE_ID`
+  - `APPLE_APP_SPECIFIC_PASSWORD`
+  - `APPLE_TEAM_ID`
+- Release workflow details live in [`docs/release-electron.md`](./docs/release-electron.md).

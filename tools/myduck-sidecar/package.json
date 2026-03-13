@@ -1,0 +1,11 @@
+{
+  "name": "myduck-sidecar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Provider-agnostic local sidecar for Ducktivity MyDuck workflows.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "self-check": "node server.mjs --self-check"
+  }
+}
